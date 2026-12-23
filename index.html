@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lovely Dog &amp; Cat Shop</title>
+  <meta name="description" content="강아지와 고양이에게 필요한 고급 먹이와 용품을 모은 Lovely Dog &amp; Cat Shop">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" id="skip-link">본문으로 바로가기</a>
+
+  <!-- ===== 머리말 ===== -->
+  <header class="site-header">
+    <div class="header-top">
+      <a class="logo" href="#/">
+        <img src="img/logo.svg" alt="" width="40" height="40">
+        <span>Lovely Dog &amp; Cat Shop</span>
+      </a>
+
+      <form class="search" id="search-form" role="search">
+        <label class="sr-only" for="search-input">상품 검색</label>
+        <input type="search" id="search-input" placeholder="사료, 간식, 침대" autocomplete="off" maxlength="40">
+        <button type="submit">검색</button>
+      </form>
+
+      <!-- 로그인 상태에 따라 script.js 가 보여줄 메뉴를 고릅니다 -->
+      <ul class="user-menu">
+        <li data-auth="guest"><a href="#/login">로그인</a></li>
+        <li data-auth="guest" class="wide-only"><a href="#/signup">회원가입</a></li>
+        <li data-auth="member"><a href="#/mypage">마이페이지</a></li>
+        <li data-auth="member" class="wide-only"><button type="button" class="js-logout">로그아웃</button></li>
+        <li><a href="#/cart">장바구니 <span class="cart-count" id="cart-count">0</span></a></li>
+      </ul>
+    </div>
+
+    <!-- 분류 메뉴: script.js 의 CATEGORIES 배열로 만듭니다 -->
+    <nav class="category-nav" aria-label="상품 분류">
+      <ul id="category-nav"></ul>
+    </nav>
+  </header>
+
+  <!-- ===== 본문: 주소의 # 뒤 글자에 따라 section 하나만 보입니다 ===== -->
+  <main id="main" tabindex="-1">
+
+    <!-- 첫 화면 -->
+    <section id="view-home" class="view" hidden>
+      <h1 class="sr-only">Lovely Dog &amp; Cat Shop</h1>
+
+      <div class="hero" id="hero" role="group" aria-roledescription="슬라이드" aria-label="쇼핑몰 소개">
+        <div class="slide is-active" data-tone="light">
+          <img src="img/slide-1.jpg" alt="나란히 앉은 초코색 점박이 강아지와 치즈 고양이" width="2000" height="1000">
+          <div class="slide-text">
+            <h2>강아지와 고양이에게 필요한 고급 제품</h2>
+            <p>매일 먹는 것과 매일 쓰는 것만 골랐습니다.</p>
+            <a class="button" href="#/products">전체 상품 보기</a>
+          </div>
+        </div>
+        <div class="slide" data-tone="light">
+          <img src="img/slide-2.jpg" alt="사료가 가득 담긴 그릇 앞에 앉은 강아지" width="2000" height="1000">
+          <div class="slide-text">
+            <h2>오늘 저녁밥은 강아지가 먼저</h2>
+            <p>오리와 고구마 건사료부터 소고기 동결건조 간식까지.</p>
+            <a class="button" href="#/products?category=강아지%20먹이">강아지 먹이 보기</a>
+          </div>
+        </div>
+        <div class="slide" data-tone="light">
+          <img src="img/slide-3.jpg" alt="창가 방석에 엎드려 눈웃음 짓는 치즈 고양이" width="2000" height="1000">
+          <div class="slide-text">
+            <h2>창가 자리는 고양이의 것</h2>
+            <p>긁고, 오르고, 편하게 먹는 자리를 만들어 주세요.</p>
+            <a class="button" href="#/products?category=고양이%20용품">고양이 용품 보기</a>
+          </div>
+        </div>
+        <div class="slide" data-tone="dark">
+          <img src="img/slide-4.jpg" alt="보름달 앞에 나란히 앉은 강아지와 고양이의 뒷모습" width="2000" height="1000">
+          <div class="slide-text">
+            <h2>가입하면 바로 3,000P</h2>
+            <p>회원 등급이 오르면 적립률도 7%까지 올라갑니다.</p>
+            <a class="button" href="#/signup" data-auth="guest">회원가입하기</a>
+            <a class="button" href="#/mypage" data-auth="member">내 포인트 보기</a>
+          </div>
+        </div>
+
+        <div class="slide-controls">
+          <button type="button" class="slide-dot" aria-label="1번 사진 보기"></button>
+          <button type="button" class="slide-dot" aria-label="2번 사진 보기"></button>
+          <button type="button" class="slide-dot" aria-label="3번 사진 보기"></button>
+          <button type="button" class="slide-dot" aria-label="4번 사진 보기"></button>
+          <button type="button" class="slide-pause" id="slide-pause">멈춤</button>
+        </div>
+      </div>
+
+      <!-- 왼쪽 버터 노랑은 강아지, 오른쪽 젤리 핑크는 고양이 -->
+      <div class="pets">
+        <div class="pet pet-dog">
+          <h2>강아지</h2>
+          <ul class="product-grid" id="home-dog"></ul>
+        </div>
+        <div class="pet pet-cat">
+          <h2>고양이</h2>
+          <ul class="product-grid" id="home-cat"></ul>
+        </div>
+      </div>
+
+      <div class="grades">
+        <div class="grades-text">
+          <h2>등급이 오를수록 더 많이 쌓입니다</h2>
+          <p>지금까지 결제한 금액을 모두 더해 등급을 정합니다. 오른 등급의 적립률은 다음 주문부터 적용됩니다.</p>
+        </div>
+        <ol class="grade-steps" id="grade-steps"></ol>
+      </div>
+    </section>
+
+    <!-- 상품 목록 · 검색 · 분류 필터 -->
+    <section id="view-products" class="view page" hidden>
+      <h1 id="products-title">전체 상품</h1>
+      <div class="list-tools">
+        <div class="filters" id="filters" role="group" aria-label="분류 필터"></div>
+        <label class="sort">정렬
+          <select id="sort">
+            <option value="default">기본 순서</option>
+            <option value="low">낮은 가격부터</option>
+            <option value="high">높은 가격부터</option>
+          </select>
+        </label>
+      </div>
+      <p class="result-count" id="result-count" role="status"></p>
+      <ul class="product-grid product-grid-wide" id="product-list"></ul>
+    </section>
+
+    <!-- 상품 상세 -->
+    <section id="view-product" class="view page" hidden></section>
+
+    <!-- 장바구니 -->
+    <section id="view-cart" class="view page" hidden>
+      <h1>장바구니</h1>
+      <div id="cart-body"></div>
+    </section>
+
+    <!-- 체험 결제 -->
+    <section id="view-checkout" class="view page" hidden>
+      <h1>체험 결제</h1>
+      <p class="notice">연습용 결제입니다. 돈이 빠져나가지 않고 주문 내역만 남습니다.</p>
+      <form id="checkout-form" class="two-column" novalidate>
+        <div>
+          <h2>받는 분</h2>
+          <div class="field">
+            <label for="co-name">이름</label>
+            <input id="co-name" name="receiver" maxlength="30" autocomplete="name">
+            <p class="field-error" id="co-name-error"></p>
+          </div>
+          <div class="field">
+            <label for="co-phone">연락처</label>
+            <input id="co-phone" name="phone" type="tel" maxlength="13" placeholder="010-0000-0000" autocomplete="tel">
+            <p class="field-error" id="co-phone-error"></p>
+          </div>
+          <div class="field">
+            <label for="co-address">주소</label>
+            <input id="co-address" name="address" maxlength="100" autocomplete="street-address">
+            <p class="field-error" id="co-address-error"></p>
+          </div>
+          <div class="field">
+            <label for="co-memo">배송 요청 (선택)</label>
+            <input id="co-memo" name="memo" maxlength="60">
+          </div>
+
+          <h2>포인트 사용</h2>
+          <div class="field">
+            <label for="co-points">사용할 포인트 <span class="hint" id="co-balance"></span></label>
+            <div class="input-row">
+              <input id="co-points" name="points" inputmode="numeric" value="0" maxlength="9" autocomplete="off">
+              <button type="button" class="button button-line" id="co-points-all">모두 사용</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary">
+          <h2>주문 상품</h2>
+          <ul class="summary-items" id="co-items"></ul>
+          <dl class="totals">
+            <div><dt>상품 합계</dt><dd id="co-total"></dd></div>
+            <div><dt>포인트 사용</dt><dd id="co-used"></dd></div>
+            <div class="totals-final"><dt>결제할 금액</dt><dd id="co-paid"></dd></div>
+            <div><dt id="co-earn-label"></dt><dd id="co-earn"></dd></div>
+          </dl>
+          <button type="submit" class="button button-full">체험 결제하기</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 주문 완료 · 주문 상세 -->
+    <section id="view-order" class="view page" hidden></section>
+
+    <!-- 로그인 -->
+    <section id="view-login" class="view page page-narrow" hidden>
+      <h1>로그인</h1>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="li-email">이메일</label>
+          <input id="li-email" name="email" type="email" maxlength="80" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="li-password">비밀번호</label>
+          <input id="li-password" name="password" type="password" maxlength="60" autocomplete="current-password">
+        </div>
+        <p class="field-error" id="login-error" role="alert"></p>
+        <button type="submit" class="button button-full">로그인</button>
+      </form>
+      <p class="form-foot">아직 회원이 아닌가요? <a id="to-signup" href="#/signup">회원가입하고 3,000P 받기</a></p>
+    </section>
+
+    <!-- 회원가입 -->
+    <section id="view-signup" class="view page page-narrow" hidden>
+      <h1>회원가입</h1>
+      <p class="notice">연습용 쇼핑몰입니다. 다른 사이트에서 쓰는 비밀번호는 넣지 마세요. 회원 정보는 지금 쓰는 브라우저에만 저장됩니다.</p>
+      <form id="signup-form" novalidate>
+        <div class="field">
+          <label for="su-name">이름</label>
+          <input id="su-name" name="name" maxlength="30" autocomplete="name">
+          <p class="field-error" id="su-name-error"></p>
+        </div>
+        <div class="field">
+          <label for="su-email">이메일</label>
+          <input id="su-email" name="email" type="email" maxlength="80" autocomplete="username">
+          <p class="field-error" id="su-email-error"></p>
+        </div>
+        <div class="field">
+          <label for="su-password">비밀번호 <span class="hint">8자 이상</span></label>
+          <input id="su-password" name="password" type="password" maxlength="60" autocomplete="new-password">
+          <p class="field-error" id="su-password-error"></p>
+        </div>
+        <div class="field">
+          <label for="su-password2">비밀번호 확인</label>
+          <input id="su-password2" name="password2" type="password" maxlength="60" autocomplete="new-password">
+          <p class="field-error" id="su-password2-error"></p>
+        </div>
+        <button type="submit" class="button button-full">회원가입하기</button>
+      </form>
+      <p class="form-foot">이미 회원인가요? <a id="to-login" href="#/login">로그인</a></p>
+    </section>
+
+    <!-- 마이페이지 -->
+    <section id="view-mypage" class="view page" hidden></section>
+  </main>
+
+  <!-- ===== 꼬리말 ===== -->
+  <footer class="site-footer">
+    <p class="footer-name">Lovely Dog &amp; Cat Shop</p>
+    <p>교육용으로 만든 체험 쇼핑몰입니다. 실제 결제와 배송은 이루어지지 않습니다.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
